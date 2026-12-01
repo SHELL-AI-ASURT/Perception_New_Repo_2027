@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="competition_markings">
+    <static>true</static>
+    <link name="markings">
+
+      <visual name="start_line">
+        <pose>
+          -1.22 0.03 0.749
+          0 0 -7e-06
+        </pose>
+        <geometry>
+          <box>
+            <size>0.15 10.0 0.008</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.85 0 1</ambient>
+          <diffuse>1 0.85 0 1</diffuse>
+          <emissive>0 0 0 1</emissive>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+
+
+      <visual name="stop_line_1">
+        <pose>
+          -46.801 18.9796 0.7499
+          0 0 1.5825
+        </pose>
+        <geometry>
+          <box>
+            <size>0.15 10.0 0.008</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0 1</ambient>
+          <diffuse>1 0.35 0 1</diffuse>
+          <emissive>0 0 0 1</emissive>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+
+
+      <visual name="stop_line_2">
+        <pose>
+          -47.775 100.088 0.7491
+          0 0 1.5707
+        </pose>
+        <geometry>
+          <box>
+            <size>0.15 10.0 0.008</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0 1</ambient>
+          <diffuse>1 0.35 0 1</diffuse>
+          <emissive>0 0 0 1</emissive>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+
+
+      <visual name="stop_line_3">
+        <pose>
+          -8.0109 138.642 0.7509
+          0 0 0.0013
+        </pose>
+        <geometry>
+          <box>
+            <size>0.15 10.0 0.008</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.35 0 1</ambient>
+          <diffuse>1 0.35 0 1</diffuse>
+          <emissive>0 0 0 1</emissive>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+
+
+      <visual name="finish_line">
+        <pose>
+          6.5381 139.566 0.75
+          0 0 0.0026
+        </pose>
+        <geometry>
+          <box>
+            <size>0.15 10.0 0.008</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>1 0.85 0 1</ambient>
+          <diffuse>1 0.85 0 1</diffuse>
+          <emissive>0 0 0 1</emissive>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+
+    </link>
+  </model>
+</sdf>
