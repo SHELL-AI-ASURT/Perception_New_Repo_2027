@@ -1,4 +1,4 @@
-How to run asu_perception_team.zip:
+How to run asu_camera_team.zip:
 1. Install dependencies (once):
 pip install ultralytics "numpy==1.26.4" "setuptools==69.5.1"
 2. Extract into your ROS 2 workspace src/ folder and build:
