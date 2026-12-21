@@ -8,6 +8,7 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -21,6 +22,7 @@ def generate_launch_description():
     use_joint_state_pub = LaunchConfiguration('use_joint_state_pub')
     use_rviz = LaunchConfiguration('use_rviz')
     urdf_file= LaunchConfiguration('urdf_file')
+    use_hardware_lidar = LaunchConfiguration('use_hardware_lidar')
     
     declare_rviz_config_file_cmd = DeclareLaunchArgument(
         'rviz_config_file',
@@ -46,6 +48,11 @@ def generate_launch_description():
         'urdf_file',
         default_value=os.path.join(bringup_dir, 'urdf', 'Shell_car_assembly_red7.urdf'),
         description='Whether to start RVIZ')
+
+    declare_use_hardware_lidar_cmd = DeclareLaunchArgument(
+        'use_hardware_lidar',
+        default_value='False',
+        description='Start hardware Velodyne UDP driver (/lidar/points) instead of Gazebo /scan/points')
  
 
     start_robot_state_publisher_cmd = Node(
@@ -78,14 +85,35 @@ def generate_launch_description():
         executable='static_transform_publisher',
         arguments= ["0", "0", "0", "0", "0", "0", "map", "odom"])
 
+    use_sim_time_param = ParameterValue(
+        PythonExpression([
+            "'false' if '", use_hardware_lidar, "'.lower() == 'true' else 'true'"
+        ]),
+        value_type=bool,
+    )
+    lidar_input_topic = PythonExpression([
+        "'/lidar/points' if '", use_hardware_lidar, "'.lower() == 'true' else '/scan/points'"
+    ])
+
+    lidar_driver_cmd = Node(
+        condition=IfCondition(use_hardware_lidar),
+        package='shell_car_model',
+        executable='lidar_driver_node',
+        name='lidar_driver',
+        output='screen',
+        parameters=[{
+            'output_topic': '/lidar/points',
+            'frame_id': 'velodyne_link',
+        }])
+
     lidar_processing_cmd = Node(
         package='shell_car_model',
         executable='lidar_processing_node',
         name='lidar_processing',
         output='screen',
         parameters=[{
-            'use_sim_time': True,
-            'input_topic': '/scan/points',   # raw Gazebo LiDAR
+            'use_sim_time': use_sim_time_param,
+            'input_topic': lidar_input_topic,
             'output_topic': '/filtered_lidar_point_cloud',
             'car_x_min': -1.5,
             'car_x_max': 1.6,
@@ -101,7 +129,7 @@ def generate_launch_description():
         name='ground_removal',
         output='screen',
         parameters=[{
-            'use_sim_time': True,
+            'use_sim_time': use_sim_time_param,
             'input_topic': '/filtered_lidar_point_cloud',
             'output_topic': '/ground_removed_point_cloud',
             'ground_threshold': 0.02,
@@ -115,7 +143,7 @@ def generate_launch_description():
         name='lidar_detection',
         output='screen',
         parameters=[{
-            'use_sim_time': True,
+            'use_sim_time': use_sim_time_param,
             'input_topic': '/ground_removed_point_cloud',
             'boundary_min_length': 4.0,
             'boundary_min_points': 20,
@@ -130,6 +158,7 @@ def generate_launch_description():
     ld.add_action(declare_use_robot_state_pub_cmd)
     ld.add_action(declare_use_joint_state_pub_cmd)
     ld.add_action(declare_use_rviz_cmd)
+    ld.add_action(declare_use_hardware_lidar_cmd)
 
 
     # Add any conditioned actions
@@ -137,6 +166,7 @@ def generate_launch_description():
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(rviz_cmd)
     ld.add_action(tf_map)
+    ld.add_action(lidar_driver_cmd)
     ld.add_action(lidar_processing_cmd)
     ld.add_action(ground_removal_cmd)
     ld.add_action(lidar_detection_cmd)
