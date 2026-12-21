@@ -31,6 +31,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
+                 'lidar_driver_node = shell_car_model.lidar_driver_node:main',
                  'lidar_detection = shell_car_model.lidar_detection:main',
                  'lidar_processing_node = shell_car_model.lidar_processing_node:main',
                  'ground_removal_node = shell_car_model.ground_removal_node:main',
