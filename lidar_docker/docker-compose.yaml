@@ -1,0 +1,10 @@
+services:
+  lidar_nodes:
+    build:
+      context: ..
+      dockerfile: lidar_docker/Dockerfile
+    container_name: shell_lidar_nodes
+    network_mode: host
+    ipc: host
+    restart: unless-stopped
+    command: ros2 launch shell_car_model lidar_nodes_launch.py use_hardware_lidar:=True
