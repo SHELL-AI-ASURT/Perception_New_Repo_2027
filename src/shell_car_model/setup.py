@@ -33,17 +33,10 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'processing = shell_car_model.processing:main',
-            'projection = shell_car_model.projection:main',
-            'yolo_node = shell_car_model.yolo_node:main',
-            'yolo_webcam_node = shell_car_model.yolo_webcam:main',
-            'camera_wrapper = shell_car_model.camera_wrapper:main',
-            'lane_detection = shell_car_model.lane_detection_node:main',
             'zed_adapter = shell_car_model.zed_adapter:main',
-            
-            'obstacles_webcam_test = shell_car_model.obstacles_webcam_test:main',
+            'processing = shell_car_model.processing:main',
             'obstacles = shell_car_model.obstacles:main',
-
+            'projection = shell_car_model.projection:main',
         ],
     },
 )
