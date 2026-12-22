@@ -22,6 +22,7 @@ setup(
         ('share/' + package_name + '/rviz/', files_only('rviz/*')),
         ('share/' + package_name + '/meshes/collision/', files_only('meshes/collision/*')),
         ('share/' + package_name + '/meshes/visual/', files_only('meshes/visual/*')),
+        ('share/' + package_name + '/competition_markings/', files_only('competition_markings/*')),
         ('share/' + package_name + '/config/', files_only('config/*')),
         ('share/' + package_name + '/track/meshes/', files_only('track/meshes/*')),
         ('share/' + package_name + '/track/', files_only('track/model.sdf')),
