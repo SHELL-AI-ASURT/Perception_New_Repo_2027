@@ -28,8 +28,6 @@ services:
       device:=cpu
 
   # Obstacle detection and 3D projection (ZED camera)
-  # Optional: start with --profile obstacles
   obstacle_detection:
     <<: *camera-base
-    profiles: ["obstacles"]
     command: ros2 launch shell_car_model camera_launch.py
