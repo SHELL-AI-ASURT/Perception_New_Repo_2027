@@ -1,0 +1,12 @@
+yolopv2_node:
+  ros__parameters:
+    image_topic: /camera/rgb/image
+    mask_topic: /yolopv2/drivable_area
+
+    # Set these paths for your machine or Docker container.
+    weights_path: ""
+    yolopv2_repo: ""
+
+    device: cpu
+    image_size: 640
+    log_every_n_frames: 30
