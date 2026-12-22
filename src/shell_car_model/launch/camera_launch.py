@@ -21,12 +21,15 @@ def generate_launch_description():
         camera_height_arg,
         desk_test_arg,
 
-        # 1. Translates ZED 2i topics -> /camera/rgb/image, /camera/depth/image, /camera/rgb/camera_info
+                # 1. Translates ZED 2i topics -> /camera/... (matching Gazebo's exact names)
         Node(
             package='shell_car_model',
             executable='zed_adapter',
             name='zed_adapter',
             output='screen',
+            remappings=[
+                ('/camera/rgb/camera_info', '/camera/camera_info'),
+            ],
         ),
 
         # 2. Image pre-processing node
@@ -37,23 +40,29 @@ def generate_launch_description():
             output='screen',
         ),
 
-        # 3. Hybrid Blue-Pin Obstacles Detector (publishes /perception/detections_2d)
+        # 3. Hybrid Blue-Pin Obstacles Detector
         Node(
             package='shell_car_model',
             executable='obstacles',
             name='obstacles',
             output='screen',
+            remappings=[
+                ('/camera/rgb/camera_info', '/camera/camera_info'),
+            ],
             parameters=[{
                 'camera_height_m': LaunchConfiguration('camera_height_m'),
                 'desk_test_mode': LaunchConfiguration('desk_test_mode'),
             }],
         ),
 
-        # 4. 3D Back-Projection Node (turns /perception/detections_2d into /perception/cones_3d)
+        # 4. 3D Back-Projection Node
         Node(
             package='shell_car_model',
             executable='projection',
             name='projection',
             output='screen',
+            remappings=[
+                ('/camera/rgb/camera_info', '/camera/camera_info'),
+            ],
         ),
     ])

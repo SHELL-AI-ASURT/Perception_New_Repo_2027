@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import CameraInfo, Image
 from vision_msgs.msg import Detection2D, Detection2DArray, ObjectHypothesisWithPose
 import message_filters
@@ -17,12 +18,12 @@ class ObstaclesNode(Node):
         self.desk_test = self.get_parameter('desk_test_mode').value
 
         # Subscribe to zed_adapter topics
-        rgb_sub = message_filters.Subscriber(self, Image, '/camera/rgb/image')
-        depth_sub = message_filters.Subscriber(self, Image, '/camera/depth/image')
-        self.create_subscription(CameraInfo, '/camera/rgb/camera_info', self.info_cb, 10)
+        rgb_sub = message_filters.Subscriber(self, Image, '/camera/rgb/image', qos_profile=qos_profile_sensor_data)
+        depth_sub = message_filters.Subscriber(self, Image, '/camera/depth/image', qos_profile=qos_profile_sensor_data)
+        self.create_subscription(CameraInfo, '/camera/rgb/camera_info', self.info_cb, qos_profile_sensor_data)
 
         self.ts = message_filters.ApproximateTimeSynchronizer(
-            [rgb_sub, depth_sub], queue_size=10, slop=0.05
+            [rgb_sub, depth_sub], queue_size=10, slop=0.2
         )
         self.ts.registerCallback(self.sync_cb)
 
@@ -51,6 +52,8 @@ class ObstaclesNode(Node):
         depth = np.frombuffer(depth_msg.data, dtype=np.float32).reshape(
             (depth_msg.height, depth_msg.width)
         )
+        if rgb_msg.encoding == 'rgb8':
+            bgr = cv2.cvtColor(bgr, cv2.COLOR_RGB2BGR)
         h, w, _ = bgr.shape
 
         # Ignore top 35% of image (upper sky)
@@ -82,7 +85,7 @@ class ObstaclesNode(Node):
                 continue
 
             x, y, bw, bh = cv2.boundingRect(cnt)
-            if bh < bw * 1.4:  # Must be taller than wide
+            if bh < bw * 0.7:  # Must be taller than wide
                 continue
 
             # Extract valid depth pixels inside the blue box (skips 0.0 shiny center holes)
