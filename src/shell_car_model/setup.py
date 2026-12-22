@@ -39,6 +39,11 @@ setup(
             'yolo_webcam_node = shell_car_model.yolo_webcam:main',
             'camera_wrapper = shell_car_model.camera_wrapper:main',
             'lane_detection = shell_car_model.lane_detection_node:main',
+            'zed_adapter = shell_car_model.zed_adapter:main',
+            
+            'obstacles_webcam_test = shell_car_model.obstacles_webcam_test:main',
+            'obstacles = shell_car_model.obstacles:main',
+
         ],
     },
 )
