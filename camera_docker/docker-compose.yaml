@@ -1,0 +1,35 @@
+# Camera perception stack
+
+# Settings shared by all services
+x-camera-base: &camera-base
+  image: camera-nodes
+  build:
+    context: ..
+    dockerfile: camera_docker/Dockerfile
+  network_mode: host
+  ipc: host
+
+services:
+  # Lane color segmentation
+  lane_detection:
+    <<: *camera-base
+    command: ros2 run lane_detection lane_detection_node
+
+  # Drivable area segmentation (YOLOPv2)
+  # Requires ~/models/yolopv2/yolopv2.pt on the host
+  drivable_area:
+    <<: *camera-base
+    volumes:
+      - /home/${SUDO_USER:-$USER}/models/yolopv2:/models:ro
+    command: >
+      ros2 launch yolopv2_ros yolopv2.launch.py
+      weights_path:=/models/yolopv2.pt
+      yolopv2_repo:=/ros2_ws/third_party/YOLOPv2
+      device:=cpu
+
+  # Obstacle detection and 3D projection (ZED camera)
+  # Optional: start with --profile obstacles
+  obstacle_detection:
+    <<: *camera-base
+    profiles: ["obstacles"]
+    command: ros2 launch shell_car_model camera_launch.py
